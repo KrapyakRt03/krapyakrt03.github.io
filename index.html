@@ -57,7 +57,7 @@ footer{background:#1b5e20;color:#fff;text-align:center;padding:20px;margin-top:4
 </head>
 <body>
 <header>
-  <div><h1>RT 03 / RW 54</h1><small>Padukuhan Krapyak, Kel. Wedomartani, Ngemplak, Sleman</small></div>
+  <div><h1>Portal Warga RT 03 / RW 54</h1><small>Padukuhan Krapyak, Kel. Wedomartani, Ngemplak, Sleman</small></div>
   <nav>
     <a href="#kas" id="navKas" class="hidden">Kas RT</a>
     <a href="#daftar">Pendataan</a>
@@ -67,10 +67,6 @@ footer{background:#1b5e20;color:#fff;text-align:center;padding:20px;margin-top:4
     <button onclick="bukaAdmin()">Admin</button>
   </nav>
 </header>
-<section class="hero">
-  <h2>Portal Warga RT 03 / RW 54</h2>
-  <p>Portal Informasi, Pendataan Warga &amp; Keterbukaan RT 03 / RW 54 Krapyak.</p>
-</section>
 <div id="loadingBox" class="loading">Memuat data portal RT 03...</div>
 <div id="toastBox" class="toast hidden"></div>
 
@@ -82,6 +78,7 @@ footer{background:#1b5e20;color:#fff;text-align:center;padding:20px;margin-top:4
     <input type="text" id="searchKasWarga" class="search-bar" placeholder="🔍 Cari nomor rumah atau nama pemilik..." oninput="filterTabelWarga()">
     <table><thead><tr><th>No. Rumah</th><th>Nama Pemilik</th><th>Status Kas</th></tr></thead><tbody id="tblKasWarga"></tbody></table>
   </div>
+  <h2 id="info">Pengumuman RT</h2><div class="grid" id="gridInfo"></div>
   <h2 id="daftar">Formulir Pendataan Nomor Rumah &amp; Pemilik</h2>
   <div class="box">
     <form onsubmit="kirimWarga(event)">
@@ -92,7 +89,7 @@ footer{background:#1b5e20;color:#fff;text-align:center;padding:20px;margin-top:4
     </form>
   </div>
   <h2 id="notulen">Notulen Hasil Rapat RT</h2><div class="grid" id="gridNotulen"></div>
-  <h2 id="info">Pengumuman RT</h2><div class="grid" id="gridInfo"></div>
+  
   <h2 id="pengurus">Pengurus RT 03 / RW 54</h2>
   <table><thead><tr><th>Jabatan</th><th>Nama</th><th>Kontak</th></tr></thead><tbody id="tblPengurus"></tbody></table>
 </div>
