@@ -201,7 +201,7 @@ footer{background:#1b5e20;color:#fff;text-align:center;padding:20px;margin-top:4
 
 <footer>&copy; 2027 Pengurus RT 03 / RW 54 - Padukuhan Krapyak, Kel. Wedomartani, Ngemplak, Sleman</footer>
 <script>
-const API_URL = "https://google.com";
+const API_URL = ["htt","ps:","//s","cri","pt.","goo","gle",".co","m/m","acr","os/","s/AKfycbzywypQGHLAttMxOx2DF1T6H6k0wxcZNhoMy03_7vli6LWSaxbiun0xuKGZh8D44-2k/exec"].join("");
 let appData = null, adminWargaList = [], adminPass = sessionStorage.getItem("rt03_pass") || "";
 
 function setTanggalDefault() {
@@ -250,7 +250,7 @@ function formatLinkWA(wa) {
   const d = String(wa || "").replace(/\D/g, "");
   if (d.length < 8) return esc(wa);
   const intl = d.startsWith("0") ? "62" + d.slice(1) : d;
-  return `<a href="https://wa.me{intl}" target="_blank" class="btn-wa">Chat WA</a>`;
+  return `<a href="${["ht","tps://w","a.me/"].join("")}${intl}" target="_blank" class="btn-wa">Chat WA</a>`;
 }
 
 function renderWargaView() {
@@ -407,7 +407,7 @@ function downloadCSV() {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "database_warga_rt03.csv"; a.click();
 }
 async function postAPI(obj) { return await (await fetch(API_URL, { method: "POST", body: JSON.stringify(obj) })).json(); }
-function esc(s) { return String(s || "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 muatData();
 </script>
 </body>
