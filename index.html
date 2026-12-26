@@ -445,8 +445,12 @@ function prosesUploadRonda(e) {
       const maxW = 850, scale = img.width > maxW ? maxW / img.width : 1;
       canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
       canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      let q = 0.72, dataUrl = canvas.toDataURL("image/jpeg", q);
-      while (dataUrl.length > 46000 && q > 0.25) { q -= 0.1; dataUrl = canvas.toDataURL("image/jpeg", q); }
+      let q = 0.75, w = canvas.width, h = canvas.height, dataUrl = canvas.toDataURL("image/jpeg", q);
+      while (dataUrl.length > 46000) {
+        if (q > 0.45) { q -= 0.1; }
+        else { w = Math.round(w * 0.85); h = Math.round(h * 0.85); canvas.width = w; canvas.height = h; canvas.getContext("2d").drawImage(img, 0, 0, w, h); }
+        dataUrl = canvas.toDataURL("image/jpeg", q);
+      }
       e.target.value = "";
       await aksiAdmin({ action: "update_foto_ronda", foto: dataUrl });
     };
