@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Portal Resmi RT 03 / RW 54 Krapyak Wedomartani</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
+body{background:#f4f7f6;color:#333;line-height:1.6}
+header{background:#1b5e20;color:#fff;padding:16px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;box-shadow:0 2px 5px rgba(0,0,0,.15)}
+header h1{font-size:1.5rem;margin-bottom:2px}
+header small{opacity:.9;font-size:.85rem;display:block}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+nav a,nav button{color:#fff;text-decoration:none;font-size:.85rem;background:rgba(255,255,255,.15);padding:6px 12px;border-radius:20px;border:none;cursor:pointer}
+.hero{background:#2e7d32;color:#fff;text-align:center;padding:35px 20px}
+.hero h2{color:#fff;margin-top:0;font-size:1.45rem}
+.hero p{opacity:.95;font-size:.95rem}
+.container{max-width:900px;margin:25px auto;padding:0 15px}
+h2{color:#1b5e20;margin:25px 0 15px;font-size:1.3rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:15px}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:15px}
+.stat-card{background:#fff;padding:14px 10px;border-radius:8px;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,.08);border-bottom:3px solid #2e7d32}
+.stat-card.warn{border-bottom-color:#c62828}
+.stat-card.info{border-bottom-color:#0277bd}
+.stat-num{font-size:1.35rem;font-weight:bold;display:block;color:#1b5e20}
+.stat-card.warn .stat-num{color:#c62828}
+.stat-card.info .stat-num{color:#0277bd}
+.stat-lbl{font-size:.78rem;color:#666}
+.card{background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,.1);border-top:4px solid #2e7d32}
+.card-notulen{border-top-color:#ffb300}
+.date-tag{font-size:.8rem;color:#666;display:block;margin-bottom:6px;font-weight:bold}
+.pre-text{white-space:pre-line;font-size:.94rem}
+table{width:100%;border-collapse:collapse;background:#fff;margin-bottom:20px;font-size:.92rem}
+th,td{padding:11px 10px;text-align:left;border-bottom:1px solid #eee}
+th{background:#2e7d32;color:#fff}
+.box{background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,.1);margin-bottom:20px}
+input,textarea{width:100%;padding:10px;margin:6px 0 12px;border:1px solid #ccc;border-radius:4px;font-size:.95rem;background:#fff;color:#333}
+.search-bar{background:#fff;border:1px solid #bbb;padding:10px 12px;border-radius:6px;margin-bottom:12px}
+.btn{background:#1b5e20;color:#fff;border:none;padding:10px 14px;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block;font-size:.88rem}
+.btn:disabled{opacity:.6}
+.btn-sm{padding:6px 10px;font-size:.8rem}
+.btn-danger{background:#c62828}
+.btn-warn{background:#ef6c00}
+.btn-info{background:#0277bd}
+.btn-wa{background:#25D366;color:#fff;padding:5px 10px;border-radius:4px;text-decoration:none;font-size:.82rem;font-weight:bold;display:inline-block}
+.badge-lunas{background:#e8f5e9;color:#2e7d32;padding:4px 8px;border-radius:4px;font-weight:bold;font-size:.82rem;border:1px solid #a5d6a7;display:inline-block}
+.badge-belum{background:#ffebee;color:#c62828;padding:4px 8px;border-radius:4px;font-weight:bold;font-size:.82rem;border:1px solid #ef9a9a;display:inline-block}
+.alert{background:#c8e6c9;color:#1b5e20;padding:12px;border-radius:5px;margin-bottom:15px;font-weight:bold}
+.alert-err{background:#ffebee;color:#c62828}
+.toast{position:fixed;bottom:20px;right:20px;background:#1b5e20;color:#fff;padding:12px 18px;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:999;font-size:.9rem}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:15px;z-index:900}
+.modal-box{background:#fff;padding:20px;border-radius:8px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto}
+.hidden{display:none!important}
+.loading{text-align:center;padding:30px;color:#555;font-weight:bold}
+footer{background:#1b5e20;color:#fff;text-align:center;padding:20px;margin-top:40px;font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Portal Warga RT 03 / RW 54</h1><small>Padukuhan Krapyak, Kel. Wedomartani, Ngemplak, Sleman</small></div>
+  <nav>
+    <a href="#kas" id="navKas" class="hidden">Kas RT</a>
+    <a href="#daftar">Pendataan</a>
+    <a href="#notulen">Notulen Rapat</a>
+    <a href="#info">Info</a>
+    <a href="#pengurus">Pengurus</a>
+    <button onclick="bukaModalRonda()">Jadwal Konsumsi Ronda</button>
+    <button onclick="bukaAdmin()">Admin</button>
+  </nav>
+</header>
+<div id="loadingBox" class="loading">Memuat data portal RT 03...</div>
+<div id="toastBox" class="toast hidden"></div>
+
+<div id="wargaView" class="container hidden">
+  <div id="msgBox" class="alert hidden"></div>
+  <div id="secKas" class="hidden">
+    <h2 id="kas">Keterbukaan Kas RT — Bulan <span id="lblPeriode"></span></h2>
+    <div class="stats-grid" id="statsKasWarga"></div>
+    <input type="text" id="searchKasWarga" class="search-bar" placeholder="🔍 Cari nomor rumah atau nama pemilik..." oninput="filterTabelWarga()">
+    <table><thead><tr><th>No. Rumah</th><th>Nama Pemilik</th><th>Status Kas</th></tr></thead><tbody id="tblKasWarga"></tbody></table>
+  </div>
+  <h2 id="info">Pengumuman RT</h2><div class="grid" id="gridInfo"></div>
+  <h2 id="daftar">Formulir Pendataan Nomor Rumah &amp; Pemilik</h2>
+  <div class="box">
+    <form onsubmit="kirimWarga(event)">
+      <label>Nomor Rumah *</label><input type="text" id="inNoRumah" placeholder="Contoh: No. 12 / Blok A-5" required>
+      <label>Nama Pemilik *</label><input type="text" id="inNamaPemilik" placeholder="Masukkan nama lengkap pemilik rumah" required>
+      <label>Nomor HP / WhatsApp (Opsional)</label><input type="text" id="inNoHp" placeholder="Contoh: 08123456789">
+      <button type="submit" class="btn" id="btnDaftar">Daftarkan Rumah</button>
+    </form>
+  </div>
+  <h2 id="notulen">Notulen Hasil Rapat RT</h2><div class="grid" id="gridNotulen"></div>
+  
+  <h2 id="pengurus">Pengurus RT 03 / RW 54</h2>
+  <table><thead><tr><th>Jabatan</th><th>Nama</th><th>Kontak</th></tr></thead><tbody id="tblPengurus"></tbody></table>
+</div>
+
+<div id="loginView" class="container hidden" style="max-width:400px;margin-top:40px">
+  <div class="box">
+    <h2 style="margin-top:0">Login Pengurus RT</h2>
+    <p id="loginErr" style="color:red;margin-bottom:10px" class="hidden"></p>
+    <form onsubmit="prosesLogin(event)">
+      <label>Password Admin</label><input type="password" id="inPass" placeholder="Masukkan password..." required>
+      <button type="submit" class="btn" id="btnLogin" style="width:100%">Masuk Panel Admin</button>
+    </form>
+    <p style="margin-top:15px;font-size:.85rem"><a href="#" onclick="tutupAdmin()">← Kembali ke Halaman Warga</a></p>
+  </div>
+</div>
+<div id="adminView" class="container hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <h2 style="margin:0">Panel Admin RT 03</h2>
+    <div>
+      <button class="btn btn-sm btn-info" onclick="bukaModalPass()">Ganti Password</button>
+      <button class="btn btn-sm btn-danger" onclick="logoutAdmin()">Keluar</button>
+    </div>
+  </div>
+  <h2>1. Database Warga &amp; Kas (<span id="jmlWarga">0</span> Rumah)</h2>
+  <div class="stats-grid" id="statsKasAdmin"></div>
+  <div class="box">
+    <form onsubmit="gantiPeriode(event)" style="display:flex;gap:8px;align-items:center">
+      <input type="text" id="inPeriode" style="margin:0" required>
+      <button type="submit" class="btn" style="white-space:nowrap">Ganti Bulan</button>
+    </form>
+  </div>
+  <div style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:6px">
+    <button id="btnTogglePublik" class="btn" onclick="aksiAdmin({action:'toggle_tampil_kas'})"></button>
+    <button class="btn btn-info" onclick="downloadCSV()">Download Excel / CSV</button>
+    <button class="btn btn-warn" onclick="if(confirm('Reset semua jadi Belum Bayar?')) aksiAdmin({action:'reset_kas'})">Reset Kas</button>
+  </div>
+  <input type="text" id="searchKasAdmin" class="search-bar" placeholder="🔍 Cari rumah, nama, atau nomor HP..." oninput="filterTabelAdmin()">
+  <table><thead><tr><th>Rumah &amp; Pemilik</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tblWargaAdmin"></tbody></table>
+
+  <h2>2. Input Notulen Hasil Rapat RT</h2>
+  <div class="box">
+    <form onsubmit="tambahNotulen(event)">
+      <label style="font-size:.9rem;font-weight:bold;color:#1b5e20">Tanggal Rapat (Ketuk untuk ubah):</label>
+      <input type="date" id="inTglRapat" required>
+      <label style="font-size:.9rem;font-weight:bold;color:#1b5e20">Tempat Rapat:</label>
+      <input type="text" id="inTempatRapat" placeholder="Contoh: Rumah Bapak Ahmad Umadi" required>
+      <label style="font-size:.9rem;font-weight:bold;color:#1b5e20">Hasil Keputusan Rapat:</label>
+      <textarea id="inHasilRapat" rows="4" placeholder="Tuliskan poin-poin hasil keputusan rapat..." required></textarea>
+      <button type="submit" class="btn">+ Publikasikan Notulen</button>
+    </form>
+  </div>
+  <table><thead><tr><th>Tanggal &amp; Tempat</th><th>Ringkasan Hasil</th><th>Aksi</th></tr></thead><tbody id="tblNotulenAdmin"></tbody></table>
+
+  <h2>3. Tambah Pengumuman RT</h2>
+  <div class="box">
+    <form onsubmit="tambahInfo(event)">
+      <input type="text" id="inJudulInfo" placeholder="Judul Pengumuman" required>
+      <textarea id="inIsiInfo" rows="2" placeholder="Isi pengumuman..." required></textarea>
+      <button type="submit" class="btn">+ Tambah Pengumuman</button>
+    </form>
+  </div>
+  <table><thead><tr><th>Judul</th><th>Isi</th><th>Aksi</th></tr></thead><tbody id="tblInfoAdmin"></tbody></table>
+
+  <h2>4. Edit Data Pengurus RT</h2>
+  <div class="box"><form onsubmit="simpanPengurus(event)"><div id="formPengurusAdmin"></div><button type="submit" class="btn">Simpan Perubahan Pengurus</button></form></div>
+
+  <h2>5. Foto Jadwal Konsumsi Ronda</h2>
+  <div class="box">
+    <p style="font-size:.88rem;color:#555;margin-bottom:8px">Pilih foto jadwal ronda dari HP (otomatis dikompresi agar ringan dimuat warga):</p>
+    <input type="file" id="inFileRonda" accept="image/*,application/pdf" onchange="prosesUploadRonda(event)">
+    <div id="previewAdminRonda" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<div id="modalEditWarga" class="modal-bg hidden"><div class="modal-box">
+  <h3 style="margin-bottom:10px;color:#1b5e20">Edit Data Warga</h3>
+  <form onsubmit="simpanEditWarga(event)">
+    <input type="hidden" id="editWargaRow">
+    <label>Nomor Rumah</label><input type="text" id="editWargaNo" required>
+    <label>Nama Pemilik</label><input type="text" id="editWargaNama" required>
+    <label>Nomor HP / WhatsApp</label><input type="text" id="editWargaHp">
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button type="button" class="btn btn-warn" onclick="tutupModal('modalEditWarga')">Batal</button>
+      <button type="submit" class="btn">Simpan</button>
+    </div>
+  </form>
+</div></div>
+
+<div id="modalEditNotulen" class="modal-bg hidden"><div class="modal-box">
+  <h3 style="margin-bottom:10px;color:#1b5e20">Edit Notulen Rapat</h3>
+  <form onsubmit="simpanEditNotulen(event)">
+    <input type="hidden" id="editNotulenRow">
+    <label>Tanggal Rapat</label><input type="text" id="editNotulenTgl" required>
+    <label>Tempat Rapat</label><input type="text" id="editNotulenTempat" required>
+    <label>Hasil Keputusan Rapat</label><textarea id="editNotulenHasil" rows="5" required></textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button type="button" class="btn btn-warn" onclick="tutupModal('modalEditNotulen')">Batal</button>
+      <button type="submit" class="btn">Simpan</button>
+    </div>
+  </form>
+</div></div>
+
+<div id="modalPass" class="modal-bg hidden"><div class="modal-box">
+  <h3 style="margin-bottom:10px;color:#1b5e20">Ganti Password Admin</h3>
+  <form onsubmit="simpanPasswordBaru(event)">
+    <label>Password Baru (min. 5 karakter)</label><input type="password" id="inPassBaru" minlength="5" required>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button type="button" class="btn btn-warn" onclick="tutupModal('modalPass')">Batal</button>
+      <button type="submit" class="btn">Simpan</button>
+    </div>
+  </form>
+</div></div>
+
+
+<div id="modalRonda" class="modal-bg hidden" onclick="if(event.target===this)tutupModal('modalRonda')"><div class="modal-box" style="max-width:650px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <h3 style="color:#1b5e20;margin:0">Jadwal Konsumsi Ronda</h3>
+    <button type="button" class="btn btn-sm btn-danger" onclick="tutupModal('modalRonda')">Tutup</button>
+  </div>
+  <div id="isiModalRonda" style="text-align:center"></div>
+</div></div>
+<footer>&copy; 2027 Pengurus RT 03 / RW 54 - Padukuhan Krapyak, Kel. Wedomartani, Ngemplak, Sleman</footer>
+<script>
+const API_URL = ["htt","ps:","//s","cri","pt.","goo","gle",".co","m/m","acr","os/","s/AKfycbzywypQGHLAttMxOx2DF1T6H6k0wxcZNhoMy03_7vli6LWSaxbiun0xuKGZh8D44-2k/exec"].join("");
+let appData = null, adminWargaList = [], adminPass = sessionStorage.getItem("rt03_pass") || "";
+
+function setTanggalDefault() {
+  const el = document.getElementById("inTglRapat");
+  if (el && !el.value) {
+    const now = new Date();
+    el.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  }
+}
+
+function showToast(msg, isErr = false) {
+  const t = document.getElementById("toastBox");
+  t.innerText = msg; t.style.background = isErr ? "#c62828" : "#1b5e20";
+  t.classList.remove("hidden");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3000);
+}
+
+async function muatData(silent = false) {
+  if (!silent) document.getElementById("loadingBox").classList.remove("hidden");
+  try {
+    const r = await fetch(API_URL);
+    appData = await r.json();
+    renderWargaView();
+    if (adminPass) { await muatAdminWarga(); renderAdminView(); }
+    else { tampilkanView("wargaView"); }
+  } catch (e) {
+    document.getElementById("loadingBox").innerText = "Gagal memuat data: " + e.message;
+  }
+}
+
+function tampilkanView(id) {
+  document.getElementById("loadingBox").classList.add("hidden");
+  ["wargaView", "loginView", "adminView"].forEach(v => document.getElementById(v).classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  if (id === "adminView") setTanggalDefault();
+}
+function buatStatistikHTML(list) {
+  const total = list.length, lunas = list.filter(w => w.status_kas === "Sudah Bayar").length;
+  const persen = total ? Math.round((lunas / total) * 100) : 0;
+  return `<div class="stat-card"><span class="stat-num">${lunas} (${persen}%)</span><span class="stat-lbl">Sudah Bayar</span></div>
+          <div class="stat-card warn"><span class="stat-num">${total - lunas}</span><span class="stat-lbl">Belum Bayar</span></div>
+          <div class="stat-card info"><span class="stat-num">${total}</span><span class="stat-lbl">Total Rumah</span></div>`;
+}
+
+function formatLinkWA(wa) {
+  const d = String(wa || "").replace(/\D/g, "");
+  if (d.length < 8) return esc(wa);
+  const intl = d.startsWith("0") ? "62" + d.slice(1) : d;
+  const base = ["htt","ps:","//w","a.m","e/"].join("");
+  return `<a href="${base}${intl}" target="_blank" class="btn-wa">Chat WA</a>`;
+}
+
+function renderWargaView() {
+  const p = appData.profil;
+  document.getElementById("lblPeriode").innerText = p.periode_kas;
+  if (p.tampil_kas) {
+    document.getElementById("secKas").classList.remove("hidden");
+    document.getElementById("navKas").classList.remove("hidden");
+    document.getElementById("statsKasWarga").innerHTML = buatStatistikHTML(appData.warga);
+    filterTabelWarga();
+  } else {
+    document.getElementById("secKas").classList.add("hidden");
+    document.getElementById("navKas").classList.add("hidden");
+  }
+  document.getElementById("gridNotulen").innerHTML = appData.notulen.length
+    ? appData.notulen.map(n => `<div class="card card-notulen"><span class="date-tag">📅 ${esc(n.tanggal)} | 📍 ${esc(n.tempat)}</span><p class="pre-text">${esc(n.hasil)}</p></div>`).join("")
+    : '<div class="card"><p>Belum ada catatan hasil rapat.</p></div>';
+  document.getElementById("gridInfo").innerHTML = appData.pengumuman.map(i => `<div class="card"><h3>${esc(i.judul)}</h3><p class="pre-text">${esc(i.isi)}</p></div>`).join("");
+  document.getElementById("tblPengurus").innerHTML = appData.pengurus.map(u => `<tr><td>${esc(u.jabatan)}</td><td>${esc(u.nama)}</td><td>${formatLinkWA(u.wa)}</td></tr>`).join("");
+}
+
+function filterTabelWarga() {
+  const q = (document.getElementById("searchKasWarga")?.value || "").toLowerCase();
+  const f = appData.warga.filter(w => String(w.no_rumah).toLowerCase().includes(q) || String(w.nama_pemilik).toLowerCase().includes(q));
+  document.getElementById("tblKasWarga").innerHTML = f.length
+    ? f.map(w => `<tr><td><strong>${esc(w.no_rumah)}</strong></td><td>${esc(w.nama_pemilik)}</td><td>${w.status_kas === 'Sudah Bayar' ? '<span class="badge-lunas">✓ Sudah Bayar</span>' : '<span class="badge-belum">Belum Bayar</span>'}</td></tr>`).join("")
+    : '<tr><td colspan="3">Data tidak ditemukan.</td></tr>';
+}
+
+async function kirimWarga(e) {
+  e.preventDefault();
+  const btn = document.getElementById("btnDaftar"), m = document.getElementById("msgBox");
+  btn.disabled = true; btn.innerText = "Menyimpan...";
+  const res = await postAPI({ action: "daftar_warga", no_rumah: document.getElementById("inNoRumah").value, nama_pemilik: document.getElementById("inNamaPemilik").value, no_hp: document.getElementById("inNoHp").value });
+  btn.disabled = false; btn.innerText = "Daftarkan Rumah";
+  if (res.ok) { e.target.reset(); m.className = "alert"; m.innerText = "Terima kasih! Data berhasil tersimpan."; m.classList.remove("hidden"); await muatData(true); }
+  else { m.className = "alert alert-err"; m.innerText = res.error || "Gagal mendaftar."; m.classList.remove("hidden"); }
+}
+function bukaAdmin() { adminPass ? muatData() : tampilkanView("loginView"); }
+function tutupAdmin() { tampilkanView("wargaView"); }
+function logoutAdmin() { adminPass = ""; sessionStorage.removeItem("rt03_pass"); tampilkanView("wargaView"); }
+
+async function prosesLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById("btnLogin"), pass = document.getElementById("inPass").value;
+  btn.disabled = true; btn.innerText = "Memeriksa...";
+  const res = await postAPI({ action: "login", password: pass });
+  btn.disabled = false; btn.innerText = "Masuk Panel Admin";
+  if (res.ok) { adminPass = pass; sessionStorage.setItem("rt03_pass", pass); document.getElementById("loginErr").classList.add("hidden"); await muatData(); }
+  else { const err = document.getElementById("loginErr"); err.innerText = res.error || "Password salah!"; err.classList.remove("hidden"); }
+}
+
+async function muatAdminWarga() {
+  const res = await postAPI({ action: "get_warga_admin", password: adminPass });
+  if (res.ok) adminWargaList = res.warga;
+}
+
+function renderAdminView() {
+  document.getElementById("jmlWarga").innerText = adminWargaList.length;
+  document.getElementById("statsKasAdmin").innerHTML = buatStatistikHTML(adminWargaList);
+  document.getElementById("inPeriode").value = appData.profil.periode_kas;
+  const btnPub = document.getElementById("btnTogglePublik");
+  btnPub.style.background = appData.profil.tampil_kas ? "#2e7d32" : "#546e7a";
+  btnPub.innerText = appData.profil.tampil_kas ? "Kas Publik: Tampil (Klik Sembunyikan)" : "Kas Publik: Disembunyikan (Klik Tampilkan)";
+  filterTabelAdmin();
+  document.getElementById("tblNotulenAdmin").innerHTML = appData.notulen.map((n, idx) => `<tr><td><strong>${esc(n.tempat)}</strong><br><small>${esc(n.tanggal)}</small></td><td class="pre-text">${esc(n.hasil)}</td><td style="white-space:nowrap"><button class="btn btn-sm btn-info" onclick="bukaEditNotulen(${idx})">Edit</button> <button class="btn btn-sm btn-danger" onclick="if(confirm('Hapus notulen?')) aksiAdmin({action:'hapus_notulen',row:${n.row}})">Hapus</button></td></tr>`).join("");
+  document.getElementById("tblInfoAdmin").innerHTML = appData.pengumuman.map(i => `<tr><td>${esc(i.judul)}</td><td>${esc(i.isi)}</td><td><button class="btn btn-sm btn-danger" onclick="if(confirm('Hapus pengumuman?')) aksiAdmin({action:'hapus_info',row:${i.row}})">Hapus</button></td></tr>`).join("");
+  document.getElementById("formPengurusAdmin").innerHTML = appData.pengurus.map((u, idx) => `<label><strong>${esc(u.jabatan)}</strong></label><input type="text" id="pNama_${idx}" value="${esc(u.nama)}"><input type="text" id="pWa_${idx}" value="${esc(u.wa)}">`).join("");
+  const prevRonda = document.getElementById("previewAdminRonda");
+  if (prevRonda) {
+    prevRonda.innerHTML = appData.profil.foto_ronda
+      ? `${appData.profil.foto_ronda_type === "pdf" ? "<p style='margin-bottom:8px;font-weight:bold;color:#1b5e20'>📄 File PDF Jadwal Terpasang</p>" : `<img src="${appData.profil.foto_ronda}" style="max-width:100%;border-radius:6px;border:1px solid #ccc;margin-bottom:8px"><br>`}<button type="button" class="btn btn-sm btn-danger" onclick="if(confirm('Hapus jadwal ronda?')) aksiAdmin({action:'update_foto_ronda',foto:''})">Hapus Jadwal</button>`
+      : '<p style="font-size:.85rem;color:#777">Belum ada foto jadwal yang diunggah.</p>';
+  }
+  tampilkanView("adminView");
+}
+
+function filterTabelAdmin() {
+  const q = (document.getElementById("searchKasAdmin")?.value || "").toLowerCase();
+  const f = adminWargaList.filter(w => String(w.no_rumah).toLowerCase().includes(q) || String(w.nama_pemilik).toLowerCase().includes(q) || String(w.no_hp).toLowerCase().includes(q));
+  document.getElementById("tblWargaAdmin").innerHTML = f.length
+    ? f.map(w => `<tr><td><strong>${esc(w.no_rumah)}</strong> — ${esc(w.nama_pemilik)}<br><small>HP: ${esc(w.no_hp)}</small></td><td id="st_${w.row}">${w.status_kas === 'Sudah Bayar' ? '<span class="badge-lunas">Lunas</span>' : '<span class="badge-belum">Belum</span>'}</td><td style="white-space:nowrap"><button class="btn btn-sm" onclick="toggleKasCepat(${w.row},this)">Ubah Kas</button> <button class="btn btn-sm btn-info" onclick="bukaEditWarga(${w.row})">Edit</button> <button class="btn btn-sm btn-danger" onclick="if(confirm('Hapus rumah ini?')) aksiAdmin({action:'hapus_warga',row:${w.row}})">X</button></td></tr>`).join("")
+    : '<tr><td colspan="3">Data tidak ditemukan.</td></tr>';
+}
+
+async function toggleKasCepat(row, btn) {
+  btn.disabled = true; btn.innerText = "...";
+  const res = await postAPI({ action: "toggle_kas", row, password: adminPass });
+  btn.disabled = false; btn.innerText = "Ubah Kas";
+  if (res.ok) {
+    const item = adminWargaList.find(w => w.row === row);
+    if (item) item.status_kas = res.status_kas;
+    document.getElementById(`st_${row}`).innerHTML = res.status_kas === "Sudah Bayar" ? '<span class="badge-lunas">Lunas</span>' : '<span class="badge-belum">Belum</span>';
+    document.getElementById("statsKasAdmin").innerHTML = buatStatistikHTML(adminWargaList);
+    showToast(`Status diubah: ${res.status_kas}`);
+  } else showToast(res.error || "Gagal", true);
+}
+
+async function aksiAdmin(payload) {
+  showToast("Menyimpan...");
+  const res = await postAPI({ ...payload, password: adminPass });
+  if (res.ok) { await muatData(true); showToast("Berhasil!"); }
+  else showToast(res.error || "Gagal", true);
+}
+function bukaEditWarga(row) {
+  const w = adminWargaList.find(x => x.row === row); if (!w) return;
+  document.getElementById("editWargaRow").value = w.row;
+  document.getElementById("editWargaNo").value = w.no_rumah;
+  document.getElementById("editWargaNama").value = w.nama_pemilik;
+  document.getElementById("editWargaHp").value = w.no_hp === "-" ? "" : w.no_hp;
+  document.getElementById("modalEditWarga").classList.remove("hidden");
+}
+async function simpanEditWarga(e) {
+  e.preventDefault(); tutupModal("modalEditWarga");
+  await aksiAdmin({ action: "edit_warga", row: parseInt(document.getElementById("editWargaRow").value), no_rumah: document.getElementById("editWargaNo").value, nama_pemilik: document.getElementById("editWargaNama").value, no_hp: document.getElementById("editWargaHp").value });
+}
+
+function bukaEditNotulen(idx) {
+  const n = appData.notulen[idx]; if (!n) return;
+  document.getElementById("editNotulenRow").value = n.row;
+  document.getElementById("editNotulenTgl").value = n.tanggal;
+  document.getElementById("editNotulenTempat").value = n.tempat;
+  document.getElementById("editNotulenHasil").value = n.hasil;
+  document.getElementById("modalEditNotulen").classList.remove("hidden");
+}
+async function simpanEditNotulen(e) {
+  e.preventDefault(); tutupModal("modalEditNotulen");
+  await aksiAdmin({ action: "edit_notulen", row: parseInt(document.getElementById("editNotulenRow").value), tanggal: document.getElementById("editNotulenTgl").value, tempat: document.getElementById("editNotulenTempat").value, hasil: document.getElementById("editNotulenHasil").value });
+}
+
+function bukaModalPass() { document.getElementById("modalPass").classList.remove("hidden"); }
+function tutupModal(id) { document.getElementById(id).classList.add("hidden"); }
+async function simpanPasswordBaru(e) {
+  e.preventDefault();
+  const baru = document.getElementById("inPassBaru").value;
+  const res = await postAPI({ action: "ganti_password", password: adminPass, password_baru: baru });
+  tutupModal("modalPass"); e.target.reset();
+  if (res.ok) { adminPass = baru; sessionStorage.setItem("rt03_pass", baru); showToast("Password diganti!"); }
+  else showToast(res.error || "Gagal", true);
+}
+
+function gantiPeriode(e) { e.preventDefault(); aksiAdmin({ action: "update_periode", periode: document.getElementById("inPeriode").value }); }
+function tambahNotulen(e) {
+  e.preventDefault();
+  const raw = document.getElementById("inTglRapat").value.split("-");
+  const bln = ["","Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+  const tgl = raw.length === 3 ? `${parseInt(raw[2])} ${bln[parseInt(raw[1])]} ${raw[0]}` : document.getElementById("inTglRapat").value;
+  aksiAdmin({ action: "tambah_notulen", tanggal: tgl, tempat: document.getElementById("inTempatRapat").value, hasil: document.getElementById("inHasilRapat").value });
+  e.target.reset(); setTanggalDefault();
+}
+function tambahInfo(e) { e.preventDefault(); aksiAdmin({ action: "tambah_info", judul: document.getElementById("inJudulInfo").value, isi: document.getElementById("inIsiInfo").value }); e.target.reset(); }
+function simpanPengurus(e) {
+  e.preventDefault();
+  aksiAdmin({ action: "update_pengurus", list: appData.pengurus.map((_, idx) => ({ nama: document.getElementById(`pNama_${idx}`).value, wa: document.getElementById(`pWa_${idx}`).value })) });
+}
+function downloadCSV() {
+  let csv = "Nomor Rumah,Nama Pemilik,Nomor HP,Status Kas (" + appData.profil.periode_kas + ")\n";
+  adminWargaList.forEach(w => { csv += `"${w.no_rumah}","${w.nama_pemilik}","${w.no_hp}","${w.status_kas}"\n`; });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "database_warga_rt03.csv"; a.click();
+}
+function bukaModalRonda() {
+  const box = document.getElementById("isiModalRonda");
+  const url = appData && appData.profil ? appData.profil.foto_ronda : "";
+  const dl = appData && appData.profil ? (appData.profil.foto_ronda_dl || url) : "";
+  const tipe = appData && appData.profil ? appData.profil.foto_ronda_type : "image";
+  if (!url) {
+    box.innerHTML = '<p style="padding:20px;color:#666">Jadwal konsumsi ronda belum diunggah oleh pengurus RT.</p>';
+  } else if (tipe === "pdf") {
+    box.innerHTML = `<iframe src="${url}" style="width:100%;height:70vh;border:1px solid #ddd;border-radius:6px"></iframe><div style="margin-top:12px"><a href="${dl}" target="_blank" class="btn btn-info">⬇ Download File Jadwal (PDF)</a></div>`;
+  } else {
+    box.innerHTML = `<img src="${url}" style="max-width:100%;height:auto;border-radius:6px;border:1px solid #ddd"><div style="margin-top:12px"><a href="${dl}" target="_blank" class="btn btn-info">⬇ Download Foto Resolusi Asli</a></div><p style="font-size:.8rem;color:#666;margin-top:6px">Cubit layar (pinch) untuk memperbesar gambar.</p>`;
+  }
+  document.getElementById("modalRonda").classList.remove("hidden");
+}
+
+function prosesUploadRonda(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 8 * 1024 * 1024) {
+    showToast("Ukuran file maksimal 8 MB", true);
+    return;
+  }
+  showToast("Mengunggah file resolusi asli...");
+  const reader = new FileReader();
+  reader.onload = async function(ev) {
+    e.target.value = "";
+    await aksiAdmin({
+      action: "update_foto_ronda",
+      foto: ev.target.result,
+      mime: file.type,
+      name: file.name
+    });
+  };
+  reader.readAsDataURL(file);
+}
+async function postAPI(obj) {
+  try {
+    const r = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(obj),
+      redirect: "follow"
+    });
+    return await r.json();
+  } catch (err) {
+    return { ok: false, error: "Gagal terhubung ke server RT 03: " + err.message };
+  }
+}
+function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+muatData();
+</script>
+</body>
+</html>
