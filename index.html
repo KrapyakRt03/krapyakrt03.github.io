@@ -241,7 +241,9 @@ async function muatData(silent = false) {
     renderWargaView();
     if (adminPass) { await muatAdminWarga(); renderAdminView(); }
     else { tampilkanView("wargaView"); }
-  } catch (e) { document.getElementById("loadingBox").innerText = "Gagal memuat data."; }
+  } catch (e) {
+    document.getElementById("loadingBox").innerText = "Gagal memuat data: " + e.message;
+  }
 }
 
 function tampilkanView(id) {
@@ -250,7 +252,6 @@ function tampilkanView(id) {
   document.getElementById(id).classList.remove("hidden");
   if (id === "adminView") setTanggalDefault();
 }
-
 function buatStatistikHTML(list) {
   const total = list.length, lunas = list.filter(w => w.status_kas === "Sudah Bayar").length;
   const persen = total ? Math.round((lunas / total) * 100) : 0;
@@ -263,7 +264,8 @@ function formatLinkWA(wa) {
   const d = String(wa || "").replace(/\D/g, "");
   if (d.length < 8) return esc(wa);
   const intl = d.startsWith("0") ? "62" + d.slice(1) : d;
-  return `<a href="${["ht","tps://w","a.me/"].join("")}${intl}" target="_blank" class="btn-wa">Chat WA</a>`;
+  const base = ["htt","ps:","//w","a.m","e/"].join("");
+  return `<a href="${base}${intl}" target="_blank" class="btn-wa">Chat WA</a>`;
 }
 
 function renderWargaView() {
@@ -312,43 +314,7 @@ async function prosesLogin(e) {
   btn.disabled = true; btn.innerText = "Memeriksa...";
   const res = await postAPI({ action: "login", password: pass });
   btn.disabled = false; btn.innerText = "Masuk Panel Admin";
-  if (res.ok) { adminPass = pass; sessionStorage.setItem("rt03_pass", pass); document.getElementById("loginErr").classList.add("hidden"); await 
-function bukaModalRonda() {
-  const box = document.getElementById("isiModalRonda");
-  const foto = appData && appData.profil ? appData.profil.foto_ronda : "";
-  box.innerHTML = foto
-    ? `<img src="${foto}" style="max-width:100%;height:auto;border-radius:6px;border:1px solid #ddd"><div style="margin-top:12px"><a href="${foto}" download="jadwal_konsumsi_ronda_rt03.jpg" class="btn btn-info">⬇ Download Foto Jadwal</a></div><p style="font-size:.8rem;color:#666;margin-top:6px">Cubit layar (pinch) untuk memperbesar gambar.</p>`
-    : '<p style="padding:20px;color:#666">Foto jadwal konsumsi ronda belum diunggah oleh pengurus RT.</p>';
-  document.getElementById("modalRonda").classList.remove("hidden");
-}
-
-function prosesUploadRonda(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  showToast("Mengompresi & mengunggah foto...");
-  const reader = new FileReader();
-  reader.onload = function(ev) {
-    const img = new Image();
-    img.onload = async function() {
-      const canvas = document.createElement("canvas");
-      const maxW = 850;
-      const scale = img.width > maxW ? maxW / img.width : 1;
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      let q = 0.72, dataUrl = canvas.toDataURL("image/jpeg", q);
-      while (dataUrl.length > 46000 && q > 0.25) {
-        q -= 0.1;
-        dataUrl = canvas.toDataURL("image/jpeg", q);
-      }
-      e.target.value = "";
-      await aksiAdmin({ action: "update_foto_ronda", foto: dataUrl });
-    };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-muatData(); }
+  if (res.ok) { adminPass = pass; sessionStorage.setItem("rt03_pass", pass); document.getElementById("loginErr").classList.add("hidden"); await muatData(); }
   else { const err = document.getElementById("loginErr"); err.innerText = res.error || "Password salah!"; err.classList.remove("hidden"); }
 }
 
@@ -368,14 +334,6 @@ function renderAdminView() {
   document.getElementById("tblNotulenAdmin").innerHTML = appData.notulen.map((n, idx) => `<tr><td><strong>${esc(n.tempat)}</strong><br><small>${esc(n.tanggal)}</small></td><td class="pre-text">${esc(n.hasil)}</td><td style="white-space:nowrap"><button class="btn btn-sm btn-info" onclick="bukaEditNotulen(${idx})">Edit</button> <button class="btn btn-sm btn-danger" onclick="if(confirm('Hapus notulen?')) aksiAdmin({action:'hapus_notulen',row:${n.row}})">Hapus</button></td></tr>`).join("");
   document.getElementById("tblInfoAdmin").innerHTML = appData.pengumuman.map(i => `<tr><td>${esc(i.judul)}</td><td>${esc(i.isi)}</td><td><button class="btn btn-sm btn-danger" onclick="if(confirm('Hapus pengumuman?')) aksiAdmin({action:'hapus_info',row:${i.row}})">Hapus</button></td></tr>`).join("");
   document.getElementById("formPengurusAdmin").innerHTML = appData.pengurus.map((u, idx) => `<label><strong>${esc(u.jabatan)}</strong></label><input type="text" id="pNama_${idx}" value="${esc(u.nama)}"><input type="text" id="pWa_${idx}" value="${esc(u.wa)}">`).join("");
-
-  const prevRonda = document.getElementById("previewAdminRonda");
-  if (prevRonda) {
-    prevRonda.innerHTML = appData.profil.foto_ronda
-      ? `<img src="${appData.profil.foto_ronda}" style="max-width:100%;border-radius:6px;border:1px solid #ccc;margin-bottom:8px"><br><button type="button" class="btn btn-sm btn-danger" onclick="if(confirm('Hapus foto jadwal ronda?')) aksiAdmin({action:'update_foto_ronda',foto:''})">Hapus Foto</button>`
-      : '<p style="font-size:.85rem;color:#777">Belum ada foto jadwal yang diunggah.</p>';
-  }
-
   const prevRonda = document.getElementById("previewAdminRonda");
   if (prevRonda) {
     prevRonda.innerHTML = appData.profil.foto_ronda
@@ -456,8 +414,7 @@ function tambahNotulen(e) {
   const bln = ["","Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
   const tgl = raw.length === 3 ? `${parseInt(raw[2])} ${bln[parseInt(raw[1])]} ${raw[0]}` : document.getElementById("inTglRapat").value;
   aksiAdmin({ action: "tambah_notulen", tanggal: tgl, tempat: document.getElementById("inTempatRapat").value, hasil: document.getElementById("inHasilRapat").value });
-  e.target.reset();
-  setTanggalDefault();
+  e.target.reset(); setTanggalDefault();
 }
 function tambahInfo(e) { e.preventDefault(); aksiAdmin({ action: "tambah_info", judul: document.getElementById("inJudulInfo").value, isi: document.getElementById("inIsiInfo").value }); e.target.reset(); }
 function simpanPengurus(e) {
@@ -469,9 +426,6 @@ function downloadCSV() {
   adminWargaList.forEach(w => { csv += `"${w.no_rumah}","${w.nama_pemilik}","${w.no_hp}","${w.status_kas}"\n`; });
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "database_warga_rt03.csv"; a.click();
 }
-async function postAPI(obj) { return await (await fetch(API_URL, { method: "POST", body: JSON.stringify(obj) })).json(); }
-function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-
 function bukaModalRonda() {
   const box = document.getElementById("isiModalRonda");
   const foto = appData && appData.profil ? appData.profil.foto_ronda : "";
@@ -480,26 +434,19 @@ function bukaModalRonda() {
     : '<p style="padding:20px;color:#666">Foto jadwal konsumsi ronda belum diunggah oleh pengurus RT.</p>';
   document.getElementById("modalRonda").classList.remove("hidden");
 }
-
 function prosesUploadRonda(e) {
-  const file = e.target.files[0];
-  if (!file) return;
+  const file = e.target.files[0]; if (!file) return;
   showToast("Mengompresi & mengunggah foto...");
   const reader = new FileReader();
   reader.onload = function(ev) {
     const img = new Image();
     img.onload = async function() {
       const canvas = document.createElement("canvas");
-      const maxW = 850;
-      const scale = img.width > maxW ? maxW / img.width : 1;
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
+      const maxW = 850, scale = img.width > maxW ? maxW / img.width : 1;
+      canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
       canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
       let q = 0.72, dataUrl = canvas.toDataURL("image/jpeg", q);
-      while (dataUrl.length > 46000 && q > 0.25) {
-        q -= 0.1;
-        dataUrl = canvas.toDataURL("image/jpeg", q);
-      }
+      while (dataUrl.length > 46000 && q > 0.25) { q -= 0.1; dataUrl = canvas.toDataURL("image/jpeg", q); }
       e.target.value = "";
       await aksiAdmin({ action: "update_foto_ronda", foto: dataUrl });
     };
@@ -507,6 +454,8 @@ function prosesUploadRonda(e) {
   };
   reader.readAsDataURL(file);
 }
+async function postAPI(obj) { return await (await fetch(API_URL, { method: "POST", body: JSON.stringify(obj) })).json(); }
+function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 muatData();
 </script>
 </body>
